@@ -208,7 +208,7 @@ class MainActivity : Activity(), SensorEventListener {
         private const val REQ_PHOTO_CAMERA = 22
         private const val REQ_EXPORT = 31
         private const val REQ_IMPORT = 32
-        private const val VERSION = "v0.1.0"
+        private const val VERSION = "v0.1.1"
     }
 
     // ---------- language / theme helpers ----------
@@ -1112,11 +1112,9 @@ class MainActivity : Activity(), SensorEventListener {
         header.background = gradientBg("#0f172a", "#1e3a8a", 0)
         header.setPadding(dpRaw(16), dpRaw(14), dpRaw(16), dpRaw(14))
 
-        val iconBox = TextView(this)
-        iconBox.text = "🚗"
-        iconBox.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 22f * uiFactor())
-        iconBox.gravity = Gravity.CENTER
-        iconBox.background = roundedBg(Color.parseColor("#24365e"), 12, Color.parseColor("#3b4f7a"))
+        val iconBox = ImageView(this)
+        iconBox.setImageResource(R.mipmap.ic_launcher)
+        iconBox.scaleType = ImageView.ScaleType.CENTER_CROP
         iconBox.layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))
         header.addView(iconBox)
 
