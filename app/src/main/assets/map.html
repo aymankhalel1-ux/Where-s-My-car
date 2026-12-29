@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link rel="stylesheet" href="leaflet.css">
+<script src="leaflet.js"></script>
+<style>
+  html,body,#map{margin:0;padding:0;width:100%;height:100%;background:#e8eef4;}
+  .car-div-icon{background:transparent;border:none;font-size:28px;line-height:1;text-align:center;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));}
+  .pin-div-icon{background:transparent;border:none;}
+  #layerBtn{position:absolute;top:10px;right:10px;z-index:800;font-family:sans-serif;font-size:13px;font-weight:800;padding:7px 12px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;box-shadow:0 2px 8px rgba(15,23,42,.2);}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<button id="layerBtn" onclick="toggleLayer()">🛰️ Satellite</button>
+<script>
+var map = L.map('map', {zoomControl:true, attributionControl:true});
+var osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap'});
+var sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, attribution:'Esri'});
+osm.addTo(map);
+var satOn = false;
+function toggleLayer(){
+  if(satOn){ map.removeLayer(sat); osm.addTo(map); document.getElementById('layerBtn').textContent = window.lblSat || '🛰️ Satellite'; }
+  else { map.removeLayer(osm); sat.addTo(map); document.getElementById('layerBtn').textContent = window.lblMap || '🗺️ Map'; }
+  satOn = !satOn;
+}
+var carIcon = L.divIcon({className:'car-div-icon', html:'🚗', iconSize:[28,28], iconAnchor:[14,14]});
+var pinIcon = L.divIcon({className:'pin-div-icon', html:'<svg width="30" height="42" viewBox="0 0 25 41" xmlns="http://www.w3.org/2000/svg"><path d="M12.5 0C5.6 0 0 5.6 0 12.5 0 21.9 12.5 41 12.5 41S25 21.9 25 12.5C25 5.6 19.4 0 12.5 0z" fill="#2563eb"/><circle cx="12.5" cy="12.5" r="5" fill="#fff"/></svg>', iconSize:[30,42], iconAnchor:[15,42]});
+var pin = null, car = null, me = null, meCircle = null, line = null, route = null;
+var pinMode = false;
+map.setView([30.0444, 31.2357], 15);
+function report(lat, lng){ if(window.Android && Android.onPin) Android.onPin(lat, lng); }
+function setPin(lat, lng, draggable){
+  pinMode = !!draggable;
+  if(!pin){
+    pin = L.marker([lat,lng], {icon:pinIcon, draggable:pinMode}).addTo(map);
+    pin.on('dragend', function(){ var p = pin.getLatLng(); report(p.lat, p.lng); });
+  } else { pin.setLatLng([lat,lng]); if(pin.dragging){ if(pinMode) pin.dragging.enable(); else pin.dragging.disable(); } }
+  map.setView([lat,lng], Math.max(map.getZoom(), 16));
+}
+map.on('click', function(e){ if(pinMode){ setPin(e.latlng.lat, e.latlng.lng, true); report(e.latlng.lat, e.latlng.lng); } });
+function setCar(lat, lng){
+  if(!car){ car = L.marker([lat,lng], {icon:carIcon}).addTo(map); } else car.setLatLng([lat,lng]);
+}
+function setMe(lat, lng, acc){
+  if(!me){ me = L.circleMarker([lat,lng], {radius:8, color:'#fff', weight:3, fillColor:'#2563eb', fillOpacity:1}).addTo(map); }
+  else me.setLatLng([lat,lng]);
+  if(acc && acc > 0){
+    if(!meCircle){ meCircle = L.circle([lat,lng], {radius:acc, color:'#2563eb', weight:1, fillColor:'#2563eb', fillOpacity:0.12}).addTo(map); }
+    else { meCircle.setLatLng([lat,lng]); meCircle.setRadius(acc); }
+  }
+}
+function setLine(lat1, lng1, lat2, lng2){
+  var pts = [[lat1,lng1],[lat2,lng2]];
+  if(!line){ line = L.polyline(pts, {color:'#2563eb', weight:4, dashArray:'6 6'}).addTo(map); }
+  else line.setLatLngs(pts);
+}
+function setRoute(coordsJson){
+  try{
+    var pts = JSON.parse(coordsJson);
+    if(route) map.removeLayer(route);
+    route = L.polyline(pts, {color:'#10b981', weight:5}).addTo(map);
+  }catch(e){}
+}
+function fit(lat1, lng1, lat2, lng2){
+  map.fitBounds([[lat1,lng1],[lat2,lng2]], {padding:[36,36]});
+}
+function center(lat, lng, zoom){ map.setView([lat,lng], zoom || 16); }
+</script>
+</body>
+</html>
