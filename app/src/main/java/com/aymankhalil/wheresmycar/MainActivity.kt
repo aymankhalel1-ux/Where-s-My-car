@@ -1785,11 +1785,11 @@ class MainActivity : Activity(), SensorEventListener {
         saveBtn.isAllCaps = false
         saveBtn.background = gradientBg("#1d4ed8", "#2563eb", 15)
         saveBtn.setPadding(dp(20), dp(16), dp(20), dp(16))
-        val sblp = LinearLayout.LayoutParams(
+        val saveLp = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         )
-        sblp.topMargin = dp(16)
-        saveBtn.layoutParams = sblp
+        saveLp.topMargin = dp(16)
+        saveBtn.layoutParams = saveLp
         saveBtn.setOnClickListener {
             val record = CarRecord(
                 id = "park_" + System.currentTimeMillis(),
